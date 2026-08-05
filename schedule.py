@@ -41,9 +41,9 @@ def linear_beta_schedule(T: int, beta_start: float = 1e-4, beta_end: float = 0.0
         - 注意 dtype，建议用 torch.float64 以提升数值精度
     """
     # >>> 在这里写你的代码（约 1 行） <<<
-    raise NotImplementedError("TODO 1: 实现 linear_beta_schedule")
+    betas = torch.linspace(beta_start, beta_end, T).to(torch.float64)
     # >>> 结束 <<<
-
+    return betas
 
 # ============================================================================
 # TODO 2: 实现 cosine beta schedule（Improved DDPM）
@@ -69,8 +69,23 @@ def cosine_beta_schedule(T: int, s: float = 0.008) -> torch.Tensor:
         - 用 torch.clip 把 β 限制到 (1e-5, 0.999) 内防止数值问题
     """
     # >>> 在这里写你的代码（约 5-8 行） <<<
-    raise NotImplementedError("TODO 2 (挑战档): 实现 cosine_beta_schedule")
+    # 定义f
+    def f(t):
+        return torch.cos((t / T + s) / (1 + s) * math.pi / 2) ** 2
+    t = torch.linspace(0, T, T + 1, dtype=torch.float64) # 生成所有时间步t
+    # alpha_cumprod = f(t) / f(torch.tensor(0.)) # 计算α_bar
+    alpha_cumprod = f(t) # 避免多定义一个tensor
+    alpha_cumprod = alpha_cumprod / alpha_cumprod[0] # 突出首项归一化思想
+    betas = 1 - alpha_cumprod[1:] / alpha_cumprod[:-1] # 切片计算β
+    betas = torch.clip(betas, min=1e-5, max=0.999) # 裁剪防止数值问题
+    """
+    AI提示：可以改进为：
+    t = torch.linspace(0, T, T + 1, dtype=torch.float64)
+    alpha_cumprod = f(t) # 避免多定义一个tensor
+    alpha_cumprod = alpha_cumprod / alpha_cumprod[0] # 突出首项归一化思想
+    """
     # >>> 结束 <<<
+    return betas
 
 
 # ============================================================================

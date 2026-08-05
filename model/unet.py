@@ -90,8 +90,12 @@ class ResBlock(nn.Module):
             5. return h + skip(x)
         """
         # >>> 在这里写你的代码（约 5-7 行） <<<
-        raise NotImplementedError("TODO 8: 实现 ResBlock.forward 中的 time embedding 注入")
+        h = self.conv1(F.silu(self.norm1(x)))
+        t_proj = self.time_mlp(F.silu(t_emb)).reshape(x.shape[0], -1, 1, 1)
+        h = h + t_proj
+        h = self.conv2(self.dropout(F.silu(self.norm2(h))))
         # >>> 结束 <<<
+        return h + self.skip(x)
 
 
 # ============================================================================

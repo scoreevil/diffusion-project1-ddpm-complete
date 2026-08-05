@@ -62,12 +62,15 @@ def q_sample(
         noise = torch.randn_like(x0)
 
     # >>> 在这里写你的代码（约 3-4 行） <<<
-    raise NotImplementedError("TODO 3: 实现 q_sample")
+    x_t = (
+        extract(schedule.sqrt_alpha_bar, t, x0.shape) * x0 
+        + extract(schedule.sqrt_one_minus_alpha_bar, t, x0.shape) * noise
+    )
     # >>> 结束 <<<
-
+    return x_t
 
 # ============================================================================
-# TODO 4: 实现 p_losses（DDPM simplified loss）
+# TODO 4: 实现 p_losses（DDPM simplified loss）——训练阶段用
 # ============================================================================
 def p_losses(
     model: nn.Module,
@@ -94,8 +97,12 @@ def p_losses(
         - 注意要把 noise 传给 q_sample 以保持 noise 与 loss 计算的一致性
     """
     # >>> 在这里写你的代码（约 4-6 行） <<<
-    raise NotImplementedError("TODO 4: 实现 p_losses")
+    epsilon = torch.randn_like(x0) # 采样ε
+    x_t = q_sample(x0, t, schedule, noise=epsilon) # 得到x_t
+    pred = model(x_t, t) # 模型预测ε_θ(x_t, t)
+    loss = F.mse_loss(pred, epsilon) # 计算MSE
     # >>> 结束 <<<
+    return loss
 
 
 # ============================================================================
@@ -119,7 +126,7 @@ def predict_x0_from_noise(
 
 
 # ============================================================================
-# TODO 5: 实现 p_sample（单步反向采样）
+# TODO 5: 实现 p_sample（单步反向采样）——生成阶段用
 # ============================================================================
 @torch.no_grad()
 def p_sample(
@@ -155,8 +162,21 @@ def p_sample(
         - 注意 t=0 时**不加随机扰动**（最后一步无需采样）
     """
     # >>> 在这里写你的代码（约 8-12 行） <<<
-    raise NotImplementedError("TODO 5: 实现 p_sample")
+    epsilon_pred = model(xt, t) # 预测噪声
+    miu = (
+        extract(schedule.sqrt_recip_alpha, t, xt.shape) *  
+        (xt - extract(schedule.betas, t, xt.shape) * epsilon_pred / 
+        extract(schedule.sqrt_one_minus_alpha_bar, t, xt.shape))
+    ) # 计算后验均值
+    tilde_beta = extract(schedule.posterior_variance, t, xt.shape) # 计算后验方差
+    # 采样噪声项,batch内所有元素相同,用第一个元素判断
+    if t[0] > 0:
+        noise = torch.randn_like(xt)
+    else:
+        noise = torch.zeros_like(xt)
+    x_t_minus_one = miu + torch.sqrt(tilde_beta) * noise
     # >>> 结束 <<<
+    return x_t_minus_one
 
 
 # ============================================================================
@@ -194,8 +214,20 @@ def p_sample_loop(
     T = schedule.T
 
     # >>> 在这里写你的代码（约 8-15 行） <<<
-    raise NotImplementedError("TODO 6: 实现 p_sample_loop")
+    x_T = torch.randn(shape, device=device) # 采样 x_T
+    if return_intermediates: # 返回所有中间 x_t
+        all_intermediates = [x_T]
+    x_t = x_T
+    for t in reversed(range(T)):
+        x_t_minus_one = p_sample(model, x_t, torch.tensor([t] * B, device=device), schedule) # 生成 x_{t-1}
+        x_t = x_t_minus_one
+        if return_intermediates: # 添加中间 x_t
+            all_intermediates.append(x_t)
     # >>> 结束 <<<
+    if return_intermediates:
+        return x_t, all_intermediates
+    else:
+        return x_t
 
 
 # ============================================================================

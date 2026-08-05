@@ -58,8 +58,12 @@ class SinusoidalPosEmb(nn.Module):
             4. 拼接 cos 和 sin：torch.cat([args.sin(), args.cos()], dim=-1)
         """
         # >>> 在这里写你的代码（约 5-7 行） <<<
-        raise NotImplementedError("TODO 7: 实现 SinusoidalPosEmb.forward")
+        half = self.dim // 2
+        freqs = torch.exp(-math.log(10000) * torch.arange(half).to(t.device) / half) # 1 / (10000 ^ (2k / d))
+        args = t.float()[:, None] * freqs[None, :] # t / 10000 ^ (2k / d)
+        emb = torch.cat([args.sin(), args.cos()], dim=-1) # 不是交错排列——只要训练和推理一致，表达信息相同即可
         # >>> 结束 <<<
+        return emb
 
 
 # ============================================================================
