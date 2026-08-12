@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "analysis": "DDPM VLB/bpd plus shared Inception-2048 PCA",
+  "created_at": "2026-08-12T05:20:12.639178+08:00",
+  "tags": [
+    "e050",
+    "e150",
+    "e225"
+  ],
+  "num_feature_samples": 5000,
+  "real_split": "train",
+  "nll_split": "test",
+  "real_seed": 271828,
+  "sample_seed": 314159,
+  "pca_seed": 123456,
+  "pca_fit_source": "fixed real train Inception-2048 features only",
+  "pca_explained_variance_ratio": [
+    0.06557884067296982,
+    0.04908249154686928
+  ],
+  "checkpoint_metadata": {
+    "e050": {
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123/ckpt/epoch_050.pt",
+      "checkpoint_sha256": "42f9432c65e9db617c9f077e6616717a1798320918619f4b71d612291a20055b",
+      "checkpoint_epoch": 50,
+      "checkpoint_global_step": 19500,
+      "weights": "EMA_0.9999",
+      "ema_decay": 0.9999,
+      "schedule": "cosine",
+      "sampler": "ddpm_clip_x0",
+      "tag": "e050",
+      "num_samples": 5000,
+      "batch_size": 256,
+      "sample_seed": 314159,
+      "batch_seed_rule": "sample_seed + zero_based_batch_index",
+      "feature_extractor": "torchmetrics NoTrainInceptionV3 feature=2048"
+    },
+    "e150": {
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123/ckpt/epoch_150.pt",
+      "checkpoint_sha256": "f2836c3822219ce48451862fae5cce7b70f6c39bbe447311a9e279b0df240842",
+      "checkpoint_epoch": 150,
+      "checkpoint_global_step": 58500,
+      "weights": "EMA_0.9999",
+      "ema_decay": 0.9999,
+      "schedule": "cosine",
+      "sampler": "ddpm_clip_x0",
+      "tag": "e150",
+      "num_samples": 5000,
+      "batch_size": 256,
+      "sample_seed": 314159,
+      "batch_seed_rule": "sample_seed + zero_based_batch_index",
+      "feature_extractor": "torchmetrics NoTrainInceptionV3 feature=2048"
+    },
+    "e225": {
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_225.pt",
+      "checkpoint_sha256": "17143c0865a3b0695e6c4efd106c2732c0f86e4f5b58e4994648dac77ee4bdf5",
+      "checkpoint_epoch": 225,
+      "checkpoint_global_step": 87750,
+      "weights": "EMA_0.9999",
+      "ema_decay": 0.9999,
+      "schedule": "cosine",
+      "sampler": "ddpm_clip_x0",
+      "tag": "e225",
+      "num_samples": 5000,
+      "batch_size": 256,
+      "sample_seed": 314159,
+      "batch_seed_rule": "sample_seed + zero_based_batch_index",
+      "feature_extractor": "torchmetrics NoTrainInceptionV3 feature=2048"
+    }
+  },
+  "rows": [
+    {
+      "tag": "e050",
+      "checkpoint_epoch": 50,
+      "mean_bpd": 4.365369465655543,
+      "std_bpd": 0.589479879754549,
+      "median_bpd": 4.363516809515517,
+      "pca_centroid_x": -5.636326789855957,
+      "pca_centroid_y": -0.3169398903846741,
+      "pca_centroid_distance_to_real": 5.645231246948242
+    },
+    {
+      "tag": "e150",
+      "checkpoint_epoch": 150,
+      "mean_bpd": 3.648422749512766,
+      "std_bpd": 0.6357916406737322,
+      "median_bpd": 3.6703229589141806,
+      "pca_centroid_x": 0.5853042006492615,
+      "pca_centroid_y": 1.2447441816329956,
+      "pca_centroid_distance_to_real": 1.3754926919937134
+    },
+    {
+      "tag": "e225",
+      "checkpoint_epoch": 225,
+      "mean_bpd": 3.6175365633477528,
+      "std_bpd": 0.6349596401636913,
+      "median_bpd": 3.639277839824665,
+      "pca_centroid_x": 0.6331102252006531,
+      "pca_centroid_y": 0.9716068506240845,
+      "pca_centroid_distance_to_real": 1.1596801280975342
+    }
+  ],
+  "mean_feature_residual_cosine": {
+    "e050__e150": -0.1551884791119539,
+    "e050__e225": -0.2640121273001737,
+    "e150__e225": 0.9683593938963707
+  },
+  "paired_bpd_improvements": {
+    "e050__to__e150": {
+      "mean_bpd_improvement": 0.7169467161427773,
+      "bootstrap_95ci": [
+        0.7141584906764469,
+        0.7198166533947881
+      ],
+      "fraction_images_improved": 1.0
+    },
+    "e050__to__e225": {
+      "mean_bpd_improvement": 0.7478329023077899,
+      "bootstrap_95ci": [
+        0.7448821529676045,
+        0.7507606780452196
+      ],
+      "fraction_images_improved": 1.0
+    },
+    "e150__to__e225": {
+      "mean_bpd_improvement": 0.030886186165012562,
+      "bootstrap_95ci": [
+        0.030585691837148783,
+        0.031192241443603476
+      ],
+      "fraction_images_improved": 0.9998
+    }
+  },
+  "best_mean_bpd_tag": "e225",
+  "closest_2d_pca_centroid_tag": "e225",
+  "caveats": [
+    "VLB/bpd is an upper bound on NLL, not exact NLL.",
+    "Two-dimensional PCA is descriptive and does not replace 2048-d FID.",
+    "Epoch 225 also differs by continuation learning-rate schedule.",
+    "Mean-residual cosine alone is insufficient to justify an ensemble."
+  ]
+}

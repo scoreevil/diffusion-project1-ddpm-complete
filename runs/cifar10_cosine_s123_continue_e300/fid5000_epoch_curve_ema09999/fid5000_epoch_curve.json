@@ -1,0 +1,51 @@
+{
+  "created_at": "2026-08-11T15:27:59.579230+08:00",
+  "protocol": {
+    "num_samples": 5000,
+    "sample_seed": 314159,
+    "real_seed": 271828,
+    "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+    "batch_size": 128,
+    "ema_decay": 0.9999,
+    "sampler": "ddpm_clip_x0"
+  },
+  "interpretation": "Epoch 225 is the predeclared formal selection. Epochs 250/275/300 are post-hoc training-dynamics measurements and do not replace it.",
+  "results": [
+    {
+      "epoch": 225,
+      "global_step": 87750,
+      "ema_decay": 0.9999,
+      "fid_5000": 14.854955673217773,
+      "status": "formal_preselected",
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_225.pt",
+      "result_json": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/fid_formal_selected/selected_e225_ema0.9999_fid_5000_EMA_0.9999_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "epoch": 250,
+      "global_step": 97500,
+      "ema_decay": 0.9999,
+      "fid_5000": 14.336854934692383,
+      "status": "posthoc",
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_250.pt",
+      "result_json": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/fid5000_posthoc_ema09999/posthoc_e250_ema0.9999_fid_5000_EMA_0.9999_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "epoch": 275,
+      "global_step": 107250,
+      "ema_decay": 0.9999,
+      "fid_5000": 14.442309379577637,
+      "status": "posthoc",
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_275.pt",
+      "result_json": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/fid5000_posthoc_ema09999/posthoc_e275_ema0.9999_fid_5000_EMA_0.9999_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "epoch": 300,
+      "global_step": 117000,
+      "ema_decay": 0.9999,
+      "fid_5000": 14.809781074523926,
+      "status": "posthoc",
+      "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_300.pt",
+      "result_json": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/fid5000_posthoc_ema09999/posthoc_e300_ema0.9999_fid_5000_EMA_0.9999_ddpm_clip_x0_seed314159.json"
+    }
+  ]
+}

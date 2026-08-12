@@ -1,0 +1,80 @@
+# CIFAR-10 cosine s123：从正式主实验 epoch 200 续训到 epoch 300。
+# 原始六组主实验不覆盖；本配置只用于预先登记的 FID<=15 follow-up。
+output_dir: runs/cifar10_cosine_s123_continue_e300
+seed: 123
+sample_seed: 12345
+deterministic: false
+
+experiment:
+  id: cifar10_cosine_s123_continue_e300
+  experimenter: 待填写
+  goal: 检验后期降低学习率并继续训练，能否使 cosine EMA 的 FID-5000 低于 15。
+  hypothesis:
+    - 200 epoch 时恒定 2e-4 学习率限制了后期收敛
+    - epoch 200 到 300 的 cosine LR decay 会改善生成质量
+    - EMA 0.999 与 0.9999 的最优 checkpoint 可能不同
+  expected_results:
+    - 独立 FID-1000 screening 选择出的候选优于原 cosine EMA 15.8441
+    - 选中的唯一候选在正式固定协议 FID-5000 上接近或低于 15
+  mismatch_reasons:
+    - FID-1000 的排序噪声可能与 FID-5000 不一致
+    - 仅降低后期学习率仍不足以弥补模型容量或训练步数差距
+    - 新增 EMA 0.999 只从 epoch 200 raw 模型初始化，不能代表全程 EMA 0.999
+  next_steps:
+    - 只用独立 screening seed 比较 epoch 225/250/275/300 与两种 EMA
+    - 按最小 FID-1000 的预定规则选择一个候选
+    - 只对该候选运行一次原协议 FID-5000
+
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult: [1, 2, 2, 2]
+  num_res_blocks: 2
+  attn_resolutions: [16]
+  dropout: 0.1
+  image_size: 32
+
+diffusion:
+  T: 1000
+  beta_schedule: cosine
+
+optimizer:
+  # continuation_cosine.start_lr 是 epoch 200 后第一个 update 的实际 LR。
+  lr: 5.0e-5
+  weight_decay: 0.0
+  warmup_steps: 0
+  continuation_cosine:
+    start_epoch: 200
+    end_epoch: 300
+    start_lr: 5.0e-5
+    end_lr: 5.0e-6
+
+# 0.9999 从旧 checkpoint 的 EMA 续接；0.999 从 epoch-200 raw 权重初始化。
+ema_decay: 0.9999
+ema_decays: [0.999, 0.9999]
+mixed_precision: fp16
+
+training:
+  num_epochs: 300
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 25
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+  # 新目录的训练耗时只统计 epoch 200-300，不混入旧主实验耗时。
+  inherit_elapsed_on_resume: false
+
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_cosine_s123_continue_e300

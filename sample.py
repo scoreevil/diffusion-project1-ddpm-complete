@@ -18,26 +18,30 @@ import yaml
 import torchvision.utils as vutils
 
 from schedule import DDPMSchedule
-from diffusion import p_sample_loop
+from diffusion import SAMPLER_NAME, p_sample_loop
 from model import UNet
 from dataset import denormalize
+from utils.checkpoint_io import load_full_checkpoint, resolve_model_state_dict
 
 
-def load_model_from_ckpt(ckpt_path: str, use_ema: bool = True):
-    ckpt = torch.load(ckpt_path, map_location='cpu')
+def load_model_from_ckpt(
+    ckpt_path: str,
+    use_ema: bool = True,
+    ema_decay: float = None,
+):
+    ckpt = load_full_checkpoint(ckpt_path, map_location='cpu')
     cfg = ckpt['config']
 
     model = UNet(**cfg['model'])
     schedule = DDPMSchedule(**cfg['diffusion'])
 
-    if use_ema and 'ema' in ckpt:
-        model.load_state_dict(ckpt['ema'])
-        print(f"[load] Using EMA weights from {ckpt_path}")
-    else:
-        model.load_state_dict(ckpt['model'])
-        print(f"[load] Using model weights from {ckpt_path}")
+    state_dict, weight_type, _ = resolve_model_state_dict(
+        ckpt, use_ema=use_ema, ema_decay=ema_decay
+    )
+    model.load_state_dict(state_dict)
+    print(f"[load] Using {weight_type} weights from {ckpt_path}")
 
-    return model, schedule, cfg
+    return model, schedule, cfg, weight_type
 
 
 def main():
@@ -47,6 +51,8 @@ def main():
     parser.add_argument('--batch_size', type=int, default=16)
     parser.add_argument('--output_dir', type=str, default=None)
     parser.add_argument('--no_ema', action='store_true', help='Do not use EMA weights')
+    parser.add_argument('--ema_decay', type=float, default=None,
+                        help='Select a specific EMA decay from a multi-EMA checkpoint')
     parser.add_argument('--seed', type=int, default=None)
     parser.add_argument('--save_grid', action='store_true', help='Save as grid image')
     args = parser.parse_args()
@@ -59,19 +65,25 @@ def main():
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     # 加载模型
-    model, schedule, cfg = load_model_from_ckpt(args.ckpt, use_ema=not args.no_ema)
+    model, schedule, cfg, weight_type = load_model_from_ckpt(
+        args.ckpt,
+        use_ema=not args.no_ema,
+        ema_decay=args.ema_decay,
+    )
     model = model.to(device).eval()
     schedule = schedule.to(device)
 
     # 输出目录
     if args.output_dir is None:
         ckpt_dir = Path(args.ckpt).parent
-        suffix = '_ema' if not args.no_ema else '_noema'
+        weight_suffix = weight_type.lower()
+        suffix = f'_{weight_suffix}_{SAMPLER_NAME}'
         out_dir = ckpt_dir.parent / f'samples_inference{suffix}'
     else:
         out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"[output] {out_dir}")
+    print(f"[sampler] {SAMPLER_NAME}")
 
     # 分批采样
     image_size = cfg['model']['image_size']

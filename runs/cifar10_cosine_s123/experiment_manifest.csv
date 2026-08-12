@@ -1,0 +1,82 @@
+experiment_id,one_sentence_goal,experiment_date,experimenter,hardware,framework_version,repository,git_commit,git_branch,source_sha256,source_files,hypothesis,expected_results,mismatch_reasons,config_yaml,run_command,resume_checkpoint,training_duration_sec,peak_gpu_memory_mb,final_training_loss,fid_results,visualization_paths,baseline_comparison,conclusion_status,conclusion_summary,phenomena,failure_records,next_steps,future_reminder,checklist_config_saved,checklist_commit_recorded,checklist_loss_curve_saved,checklist_sample_grid_saved,checklist_wandb_linked,checklist_failure_recorded,checklist_baseline_completed
+cifar10_cosine_s123,在其余配置相同的条件下，cosine schedule 的 CIFAR-10 FID 是否优于 linear schedule？,2026-08-07T01:15:57.609315+08:00,学生本人（提交前补充姓名）,NVIDIA GeForce RTX 4080 SUPER,"PyTorch 2.13.0+cu130, CUDA 13.0, cuDNN 92000",https://github.com/scoreevil/diffusion-project1-ddpm.git,2074018be8007ea843130aa4029d9bcbf160478e,main,ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8,"checkpoint_io.py
+dataset.py
+diffusion.py
+evaluate.py
+experiment_logging.py
+model/__init__.py
+model/embedding.py
+model/unet.py
+requirements-experiment.txt
+run_cifar_six.sh
+sample.py
+schedule.py
+train.py","- cosine 会更均匀地分配不同 SNR 区域的训练难度
+- cosine 的 EMA FID-5000 均值低于 linear","- 200 epoch 时 cosine 的平均 FID 优于 linear
+- timestep-binned error 曲线显示两种 schedule 的优势区域不同","- 公平对比固定 dropout=0.1，但 cosine 可能需要不同的最优 dropout
+- 三个 seed 仍不足以分辨较小差异
+- 当前模型容量使 schedule 差异被欠拟合掩盖","output_dir: runs/cifar10_cosine_s123
+seed: 123
+sample_seed: 12345
+deterministic: true
+experiment:
+  experimenter: 待填写
+  goal: 在其余配置相同的条件下，cosine schedule 的 CIFAR-10 FID 是否优于 linear schedule？
+  hypothesis:
+  - cosine 会更均匀地分配不同 SNR 区域的训练难度
+  - cosine 的 EMA FID-5000 均值低于 linear
+  expected_results:
+  - 200 epoch 时 cosine 的平均 FID 优于 linear
+  - timestep-binned error 曲线显示两种 schedule 的优势区域不同
+  mismatch_reasons:
+  - 公平对比固定 dropout=0.1，但 cosine 可能需要不同的最优 dropout
+  - 三个 seed 仍不足以分辨较小差异
+  - 当前模型容量使 schedule 差异被欠拟合掩盖
+  next_steps:
+  - 计算三训练种子的 mean ± std
+  - 进行 SNR 分桶误差和 feature-space 分布分析
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult:
+  - 1
+  - 2
+  - 2
+  - 2
+  num_res_blocks: 2
+  attn_resolutions:
+  - 16
+  dropout: 0.1
+  image_size: 32
+diffusion:
+  T: 1000
+  beta_schedule: cosine
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.0
+  warmup_steps: 5000
+ema_decay: 0.9999
+mixed_precision: fp16
+training:
+  num_epochs: 200
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 50
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_cosine_baseline
+",/root/autodl-tmp/diffusion-project1-ddpm/.venv/bin/python train.py --config configs/cifar10_cosine.yaml --output_dir runs/cifar10_cosine_s123 --seed 123 --deterministic,,15216.134593248367,6657.81982421875,0.0536249577999115,旧 sampler raw/EMA 525.3251/159.1435；修复后 raw/EMA 28.4464/15.7985；cosine 三种子 EMA 15.8441 ± 0.1749。,"loss_curve.png
+samples_final.png
+samples/",linear EMA 18.1788 ± 0.1395；cosine EMA 15.8441 ± 0.1749；旧 cosine EMA 217.4063 ± 89.0184。,成立（修正统一 sampler 后）,cosine 在相同 200-epoch 预算下优于 linear；初始数百 FID 来自 sampler 数值缺陷。,t=999 的 x0_hat std 114.63、max 514.70、99.45% 越界；clip 后 cosine 恢复而 linear 不变。,cosine 纯色块与数百 FID；用 x0_hat 数值探针和误差放大推导定位，统一 clip-x0 posterior sampler 重评。,seed123 continuation；补 SNR 分桶与 feature-space 分析。,只在 cosine 暴露的错误未必是 schedule 错，必须保留失败基线并单因素修复。,True,True,True,True,False,True,True

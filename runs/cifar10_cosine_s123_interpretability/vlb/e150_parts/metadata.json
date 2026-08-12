@@ -1,0 +1,15 @@
+{
+  "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123/ckpt/epoch_150.pt",
+  "checkpoint_size": 572438870,
+  "checkpoint_mtime_ns": 1786047931667673446,
+  "checkpoint_epoch": 150,
+  "weights": "EMA_0.9999",
+  "ema_decay": 0.9999,
+  "tag": "e150",
+  "num_samples": 5000,
+  "batch_size": 64,
+  "data_seed": 20260811,
+  "noise_seed": 424242,
+  "timesteps": 1000,
+  "amp": false
+}

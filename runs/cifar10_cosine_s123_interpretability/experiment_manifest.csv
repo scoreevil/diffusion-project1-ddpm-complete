@@ -1,0 +1,24 @@
+experiment_id,one_sentence_goal,experiment_date,experimenter,hardware,framework_version,repository,git_commit,git_branch,source_sha256,source_files,hypothesis,expected_results,mismatch_reasons,config_yaml,run_command,resume_checkpoint,training_duration_sec,peak_gpu_memory_mb,final_training_loss,fid_results,visualization_paths,baseline_comparison,conclusion_status,conclusion_summary,phenomena,failure_records,next_steps,future_reminder,checklist_config_saved,checklist_commit_recorded,checklist_loss_curve_saved,checklist_sample_grid_saved,checklist_wandb_linked,checklist_failure_recorded,checklist_baseline_completed
+cifar10_cosine_s123_nll_pca_e050_e150_e225,比较 cosine-s123 epoch 50/150/225 的 VLB/bpd 与生成特征分布演化。,2026-08-12T05:20:12.639178+08:00,学生本人（提交前补充姓名）,NVIDIA GeForce RTX 4080 SUPER,PyTorch 2.13.0+cu130,https://github.com/scoreevil/diffusion-project1-ddpm.git,FileZilla workflow; see source manifest digest,N/A,441bf3e7b9b45d8a22c08336f2a7d416add8504279b4349e1819c15f23bea98b,source_manifest.sha256,后期 checkpoint 的 mean VLB/bpd 降低，生成 Inception 特征分布更接近真实分布。,epoch 225 的 bpd 与真实分布偏移优于 epoch 50；类别改善并非完全均匀。,额外训练与 LR decay 混杂；VLB 与 FID 目标不同；二维 PCA 丢失大部分方差。,"{
+  ""checkpoints"": {
+    ""e050"": ""runs/cifar10_cosine_s123/ckpt/epoch_050.pt"",
+    ""e150"": ""runs/cifar10_cosine_s123/ckpt/epoch_150.pt"",
+    ""e225"": ""runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_225.pt""
+  },
+  ""ema_decay"": 0.9999,
+  ""nll_metric"": ""variational NLL upper bound, bits/dim"",
+  ""nll_split"": ""CIFAR-10 test"",
+  ""feature_num_samples"": 5000,
+  ""feature_batch_size"": 256,
+  ""real_seed"": 271828,
+  ""sample_seed"": 314159,
+  ""pca_seed"": 123456,
+  ""sampler"": ""ddpm_clip_x0""
+}",NLL_NUM_SAMPLES=5000 FEATURE_NUM_SAMPLES=5000 NLL_BATCH_SIZE=64 FEATURE_BATCH_SIZE=256 NUM_WORKERS=4 bash scripts/run_nll_pca_s123.sh,逐 batch 特征/VLB 缓存；同设置重跑自动续接,N/A（评估实验；详见 logs/run_nll_pca.log）,N/A（VLB 与特征提取为独立进程）,N/A,N/A（本实验不重算 FID；正式 epoch-225 FID-5000=14.8550）,"figures/vlb_bpd_distribution.png
+figures/pca_density_comparison.png
+figures/pca_nll_improvement.png
+figures/classwise_vlb_bpd.png
+figures/pca_paired_checkpoint_trajectory.png
+features/samples_e050_grid.png
+features/samples_e150_grid.png
+features/samples_e225_grid.png","e050: mean bpd=4.365369, 2D centroid distance=5.6452; e150: mean bpd=3.648423, 2D centroid distance=1.3755; e225: mean bpd=3.617537, 2D centroid distance=1.1597",待结合图像人工解释；自动数值统计已完成,自动统计：最低 mean VLB/bpd 为 e225；展示的二维 PCA 中生成均值中心 最接近真实中心的是 e225。二维结果不能替代 2048 维 FID。,PC1+PC2 解释真实特征方差 11.47%。,设施 smoke 曾因 CPU 即使 disabled 仍构造 float16 autocast 而失败；改为仅 CUDA+AMP 创建 autocast，其余使用 nullcontext，回归测试通过。,人工阅读五张图；把结论写入 8 页报告；仅在高维互补证据充分时再做集成筛查。,VLB 是 NLL 上界，二维 PCA 是描述图；二者都不能替代标准 FID。,True,True,False,True,False,True,True

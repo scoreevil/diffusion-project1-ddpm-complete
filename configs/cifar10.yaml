@@ -7,6 +7,25 @@
 
 output_dir: runs/exp_cifar10_baseline
 seed: 42
+sample_seed: 12345          # 固定周期/最终采样噪声，便于跨 epoch 对比
+deterministic: false        # 三种子正式实验建议统一设置
+
+experiment:
+  experimenter: 待填写
+  goal: Linear schedule 的 CIFAR-10 DDPM 在 200 epoch 后，EMA FID-5000 是否达到 15 以下？
+  hypothesis:
+    - 模型能够稳定收敛并生成具有类别多样性的 CIFAR-10 图像
+    - EMA 权重的 FID 和视觉质量优于 raw 权重
+  expected_results:
+    - EMA FID-5000 小于或等于 15
+    - 三个训练 seed 的结果波动可用 mean ± std 描述
+  mismatch_reasons:
+    - 模型容量或训练量不足
+    - 5000 样本 FID 方差较大
+    - fp16 数值不稳定或 batch size 改变了优化动力学
+  next_steps:
+    - 与 cosine schedule 的三种子结果做受控对比
+    - 分析误差随 log-SNR 的变化
 
 # ─────────── 数据 ───────────
 dataset:
@@ -51,9 +70,12 @@ mixed_precision: fp16        # CIFAR-10 训练建议开 fp16
 training:
   num_epochs: 200
   log_every: 100
-  sample_every: 2500
-  ckpt_every: 10000
+  sample_every: 0          # 主实验批量运行时关闭；从里程碑 checkpoint 统一补采样
+  ckpt_every: 0            # last.pt 每 epoch 更新，避免重复的 572 MB step checkpoint
+  epoch_ckpt_every: 50      # 保存 epoch 50/100/150/200；last.pt 每 epoch 更新
   grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
 
 # ─────────── WandB（强烈推荐） ───────────
 wandb:

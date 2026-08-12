@@ -1,0 +1,276 @@
+{
+  "protocol": {
+    "num_samples": 5000,
+    "sample_seed": 314159,
+    "real_seed": 271828,
+    "batch_size": 128,
+    "sampler": "ddpm_clip_x0",
+    "clip_x0": true,
+    "feature": 2048,
+    "std_ddof": 1
+  },
+  "environment": {
+    "created_at": "2026-08-10T00:27:25.665705+08:00",
+    "python_platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+    "torch": "2.13.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "torchmetrics": "1.9.0",
+    "torch_fidelity": "0.4.0",
+    "evaluation_source_manifest_sha256": "86ffa6f996cef29a41ed168b3c6014fb74825d7f257431eb2d2a028705a298a4",
+    "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+    "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad"
+  },
+  "individual": [
+    {
+      "run_name": "cifar10_linear_s42",
+      "schedule": "linear",
+      "training_seed": 42,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 29.778656005859375,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2771.6724808216095,
+      "result_json": "runs/cifar10_linear_s42/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s42",
+      "schedule": "linear",
+      "training_seed": 42,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 18.133726119995117,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2775.1899733543396,
+      "result_json": "runs/cifar10_linear_s42/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s42",
+      "schedule": "cosine",
+      "training_seed": 42,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 28.514490127563477,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2778.167565345764,
+      "result_json": "runs/cifar10_cosine_s42/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s42",
+      "schedule": "cosine",
+      "training_seed": 42,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 16.03725242614746,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2777.8967258930206,
+      "result_json": "runs/cifar10_cosine_s42/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s123",
+      "schedule": "linear",
+      "training_seed": 123,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 26.345155715942383,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2778.0317056179047,
+      "result_json": "runs/cifar10_linear_s123/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s123",
+      "schedule": "linear",
+      "training_seed": 123,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 18.33525276184082,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2781.9101071357727,
+      "result_json": "runs/cifar10_linear_s123/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s123",
+      "schedule": "cosine",
+      "training_seed": 123,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 28.44636344909668,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2778.142758131027,
+      "result_json": "runs/cifar10_cosine_s123/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s123",
+      "schedule": "cosine",
+      "training_seed": 123,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 15.798468589782715,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2778.574416399002,
+      "result_json": "runs/cifar10_cosine_s123/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s2026",
+      "schedule": "linear",
+      "training_seed": 2026,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 25.439077377319336,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2779.1613817214966,
+      "result_json": "runs/cifar10_linear_s2026/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s2026",
+      "schedule": "linear",
+      "training_seed": 2026,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 18.06728172302246,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2779.6680274009705,
+      "result_json": "runs/cifar10_linear_s2026/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s2026",
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "weights": "raw",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 31.125736236572266,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2775.165634870529,
+      "result_json": "runs/cifar10_cosine_s2026/ckpt/fid_5000_raw_ddpm_clip_x0_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s2026",
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "weights": "ema",
+      "sampler": "ddpm_clip_x0",
+      "fid_5000": 15.696430206298828,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2774.063869714737,
+      "result_json": "runs/cifar10_cosine_s2026/ckpt/fid_5000_EMA_ddpm_clip_x0_seed314159.json"
+    }
+  ],
+  "summary": [
+    {
+      "schedule": "linear",
+      "weights": "raw",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 27.18762969970703,
+      "std_fid_5000_ddof1": 2.2891717887285283,
+      "min_fid_5000": 25.439077377319336,
+      "max_fid_5000": 29.778656005859375
+    },
+    {
+      "schedule": "linear",
+      "weights": "ema",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 18.1787535349528,
+      "std_fid_5000_ddof1": 0.13954468991930918,
+      "min_fid_5000": 18.06728172302246,
+      "max_fid_5000": 18.33525276184082
+    },
+    {
+      "schedule": "cosine",
+      "weights": "raw",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 29.36219660441081,
+      "std_fid_5000_ddof1": 1.5276499391983944,
+      "min_fid_5000": 28.44636344909668,
+      "max_fid_5000": 31.125736236572266
+    },
+    {
+      "schedule": "cosine",
+      "weights": "ema",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 15.844050407409668,
+      "std_fid_5000_ddof1": 0.1749234774387648,
+      "min_fid_5000": 15.696430206298828,
+      "max_fid_5000": 16.03725242614746
+    }
+  ],
+  "paired_raw_ema": [
+    {
+      "schedule": "linear",
+      "training_seed": 42,
+      "raw_fid_5000": 29.778656005859375,
+      "ema_fid_5000": 18.133726119995117,
+      "raw_minus_ema": 11.644929885864258
+    },
+    {
+      "schedule": "linear",
+      "training_seed": 123,
+      "raw_fid_5000": 26.345155715942383,
+      "ema_fid_5000": 18.33525276184082,
+      "raw_minus_ema": 8.009902954101562
+    },
+    {
+      "schedule": "linear",
+      "training_seed": 2026,
+      "raw_fid_5000": 25.439077377319336,
+      "ema_fid_5000": 18.06728172302246,
+      "raw_minus_ema": 7.371795654296875
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 42,
+      "raw_fid_5000": 28.514490127563477,
+      "ema_fid_5000": 16.03725242614746,
+      "raw_minus_ema": 12.477237701416016
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 123,
+      "raw_fid_5000": 28.44636344909668,
+      "ema_fid_5000": 15.798468589782715,
+      "raw_minus_ema": 12.647894859313965
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "raw_fid_5000": 31.125736236572266,
+      "ema_fid_5000": 15.696430206298828,
+      "raw_minus_ema": 15.429306030273438
+    }
+  ]
+}

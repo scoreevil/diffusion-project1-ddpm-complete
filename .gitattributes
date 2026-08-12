@@ -1,0 +1,4 @@
+runs/mnist_linear_s42/ckpt/final.pt filter=lfs diff=lfs merge=lfs -text
+runs/cifar10_linear_s123/ckpt/final.pt filter=lfs diff=lfs merge=lfs -text
+runs/cifar10_cosine_s123/ckpt/final.pt filter=lfs diff=lfs merge=lfs -text
+runs/cifar10_cosine_s123_continue_e300/ckpt/final.pt filter=lfs diff=lfs merge=lfs -text

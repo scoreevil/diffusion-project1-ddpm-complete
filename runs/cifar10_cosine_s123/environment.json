@@ -1,0 +1,30 @@
+{
+  "created_at": "2026-08-07T01:15:57.609315+08:00",
+  "python": "3.12.3 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:46:43) [GCC 11.2.0]",
+  "platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+  "torch": "2.13.0+cu130",
+  "cuda_runtime": "13.0",
+  "cudnn": 92000,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "git_commit": "2074018be8007ea843130aa4029d9bcbf160478e",
+  "git_branch": "main",
+  "git_remote": "https://github.com/scoreevil/diffusion-project1-ddpm.git",
+  "git_tracked_dirty": true,
+  "source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+  "source_files": [
+    "checkpoint_io.py",
+    "dataset.py",
+    "diffusion.py",
+    "evaluate.py",
+    "experiment_logging.py",
+    "model/__init__.py",
+    "model/embedding.py",
+    "model/unet.py",
+    "requirements-experiment.txt",
+    "run_cifar_six.sh",
+    "sample.py",
+    "schedule.py",
+    "train.py"
+  ]
+}

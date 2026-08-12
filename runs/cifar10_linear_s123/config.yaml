@@ -1,0 +1,64 @@
+output_dir: runs/cifar10_linear_s123
+seed: 123
+sample_seed: 12345
+deterministic: true
+experiment:
+  experimenter: 待填写
+  goal: Linear schedule 的 CIFAR-10 DDPM 在 200 epoch 后，EMA FID-5000 是否达到 15 以下？
+  hypothesis:
+  - 模型能够稳定收敛并生成具有类别多样性的 CIFAR-10 图像
+  - EMA 权重的 FID 和视觉质量优于 raw 权重
+  expected_results:
+  - EMA FID-5000 小于或等于 15
+  - 三个训练 seed 的结果波动可用 mean ± std 描述
+  mismatch_reasons:
+  - 模型容量或训练量不足
+  - 5000 样本 FID 方差较大
+  - fp16 数值不稳定或 batch size 改变了优化动力学
+  next_steps:
+  - 与 cosine schedule 的三种子结果做受控对比
+  - 分析误差随 log-SNR 的变化
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult:
+  - 1
+  - 2
+  - 2
+  - 2
+  num_res_blocks: 2
+  attn_resolutions:
+  - 16
+  dropout: 0.1
+  image_size: 32
+diffusion:
+  T: 1000
+  beta_schedule: linear
+  beta_start: 0.0001
+  beta_end: 0.02
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.0
+  warmup_steps: 5000
+ema_decay: 0.9999
+mixed_precision: fp16
+training:
+  num_epochs: 200
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 50
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_linear_baseline

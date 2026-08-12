@@ -1,10 +1,32 @@
 # Project 1: From-Scratch DDPM
 
+## 前言
+
+本项目已经完成从零实现 DDPM、MNIST 50 epoch、CIFAR-10 linear/cosine 三随机种子
+200 epoch、EMA 对照、FID≤15、采样器失败分析以及 VLB/NLL + PCA 可解释性实验。
+新增的 `configs/`、`scripts/`、`utils/`、`docs/` 与 `runs/` 分别保存实验配置、服务器命令、
+评测工具、技术文档和关键实验产物；完整实验报告位于 [`docs/实验报告.md`](docs/实验报告.md)。
+
 > **目标**：不依赖 `diffusers` 或 `lucidrains`，从零实现一个完整的 DDPM。
 >
 > **截止时间**：W3 周末（讲完 L04 后两周内）
 >
 > **技能目标**：将 L03/L04 的数学推导转化为可运行代码，培养"读完论文能复现"的能力。
+
+## 当前完成状态
+
+- MNIST 50 epoch：完成，生成数字可辨认，保留 raw/EMA 视觉对比。
+- CIFAR-10 linear/cosine：完成 3 个训练 seed 的 200-epoch 受控实验。
+- 修正 sampler 后 cosine EMA FID-5000：`15.8441 ± 0.1749`。
+- 预登记 cosine-s123 continuation 正式结果：epoch 225、EMA 0.9999、FID `14.8550`。
+- 服务器脚本统一位于 `scripts/`；实验文档、时间线和报告大纲统一位于 `docs/`。
+
+文档入口：[实验时间线](docs/experiment_timeline.md) ·
+[实验计划](docs/experiment_plan.md) ·
+[服务器手册](docs/SERVER_RUNBOOK.md) ·
+[NLL/PCA 可解释性实验](docs/nll_pca_experiment.md) ·
+[踩坑汇总](docs/pitfall_records.md) ·
+[完整实验报告](docs/实验报告.md)
 
 ## 配套教材
 
@@ -34,24 +56,24 @@ git clone https://github.com/Qi-StarterTrain/diffusion-models-starter-materials.
 
 ### 基础档（必做，60 分）
 
-- [ ] 实现完整代码（按照下方"代码任务清单"）
-- [ ] 在 MNIST 上训练 50 epoch
-- [ ] 能生成视觉可辨认的数字（手写数字应当大致清晰）
-- [ ] 提交训练曲线 + 64 张样本网格 + 实验日志
+- [x] 实现完整代码（按照下方"代码任务清单"）
+- [x] 在 MNIST 上训练 50 epoch
+- [x] 能生成视觉可辨认的数字（手写数字应当大致清晰）
+- [x] 提交训练曲线 + 64 张样本网格 + 实验日志
 
 ### 进阶档（推荐，+20 分）
 
-- [ ] 在 CIFAR-10 上训练 200 epoch
-- [ ] FID ≤ 15（5000 样本对 5000 训练样本计算）
-- [ ] 实现 EMA，对比有无 EMA 的采样质量差异
-- [ ] 提交完整对比报告
+- [x] 在 CIFAR-10 上训练 200 epoch
+- [x] FID ≤ 15（5000 样本对 5000 训练样本计算）
+- [x] 实现 EMA，对比有无 EMA 的采样质量差异
+- [x] 提交完整对比报告
 
 ### 挑战档（加分项，+20 分）
 
-- [ ] 实现 cosine schedule
-- [ ] 在 CIFAR-10 上对比 linear/cosine 两种 schedule
-- [ ] 至少 3 个随机种子下报告 mean ± std
-- [ ] 提交 8 页技术报告，包含失败案例分析
+- [x] 实现 cosine schedule
+- [x] 在 CIFAR-10 上对比 linear/cosine 两种 schedule
+- [x] 至少 3 个随机种子下报告 mean ± std
+- [x] 提交 8 页技术报告（包含失败分析和对应图表）
 
 ---
 
@@ -130,14 +152,19 @@ class ResBlock(nn.Module):
 │   ├── loss_curve.png          # 训练 loss 曲线
 │   ├── samples_final.png       # 64 张生成样本网格
 │   └── checkpoint_final.pt     # 模型权重（大文件请用 Git LFS）
-├── logs/exp_log.md             # 至少 1 份实验日志（按 experiment_log_template.md）
-├── report.md                   # 1-2 页报告
-└── debug_log.md                # 至少 3 条踩坑记录
+├── docs/experiment_log_template.md  # 实验日志模板
+├── docs/experiment_timeline.md      # 全部重要实验与失败时间线
+├── docs/report_outline_8_pages.md   # 8 页技术报告大纲
+├── docs/pitfall_records.md          # ≥3 条真实踩坑及根因分析
+├── scripts/                         # 可恢复服务器训练/评测脚本
+├── utils/                           # 后续实验、日志、聚合与回归测试设施
+└── runs/*/experiment_log.md         # 各次重要实验的原始日志
 ```
 
-**实验日志 / 踩坑记录格式**：见 `templates/experiment_log_template.md`。
+**实验日志 / 踩坑记录格式**：见 `docs/experiment_log_template.md` 和
+`docs/pitfall_records.md`。
 
-**报告内容要求**：
+**8 页报告内容要求**：
 1. 训练曲线 + 样本图
 2. 关键超参数列表（train batch size、lr、T、schedule type 等）
 3. 至少回答下面"自查问题"前 5 道
@@ -215,7 +242,7 @@ class ResBlock(nn.Module):
 
 ## 帮助资源
 
-- **遇到 bug**：先看 `debugging_checklist.md`
+- **遇到 bug**：先看 `docs/debugging_checklist.md`
 - **手推不会**：回到 derive_02、derive_03
 - **代码思路**：可参考 lucidrains 实现，但**禁止逐行复制**
 - **训练慢**：检查 num_workers、pin_memory、batch_size、混合精度

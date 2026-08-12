@@ -1,0 +1,68 @@
+# CIFAR-10 controlled pilot: cosine schedule, 10 epochs.
+# It differs from cifar10_pilot_linear.yaml only in experiment text/output and schedule.
+
+output_dir: runs/cifar10_pilot_cosine_s42
+seed: 42
+sample_seed: 12345
+deterministic: false
+
+experiment:
+  experimenter: 待填写
+  goal: 验证 cosine schedule 的正式 CIFAR-10 配置在前 10 epoch 的稳定性与初步生成能力。
+  hypothesis:
+    - fp16 训练无 NaN、Inf 或 OOM
+    - 与 linear 相比，cosine 会改变不同 SNR 区域的学习难度和初步生成质量
+  expected_results:
+    - loss 稳定下降
+    - 与 linear pilot 的差异可在受控条件下比较
+  mismatch_reasons:
+    - 学习率仍处于 warmup 阶段
+    - 10 epoch 对 CIFAR-10 生成建模不足
+    - EMA=0.9999 在短训练中滞后
+  next_steps:
+    - 与 linear pilot 比较后决定是否启动六个主实验
+
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult: [1, 2, 2, 2]
+  num_res_blocks: 2
+  attn_resolutions: [16]
+  dropout: 0.1
+  image_size: 32
+
+diffusion:
+  T: 1000
+  beta_schedule: cosine
+  s: 0.008
+
+optimizer:
+  lr: 2.0e-4
+  weight_decay: 0.0
+  warmup_steps: 5000
+
+ema_decay: 0.9999
+mixed_precision: fp16
+
+training:
+  num_epochs: 10
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 5
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_pilot_cosine_s42

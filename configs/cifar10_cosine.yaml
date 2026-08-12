@@ -1,0 +1,66 @@
+# CIFAR-10 cosine schedule：与 linear 主实验保持其余变量一致
+output_dir: runs/exp_cifar10_cosine
+seed: 42
+sample_seed: 12345
+deterministic: false
+
+experiment:
+  experimenter: 待填写
+  goal: 在其余配置相同的条件下，cosine schedule 的 CIFAR-10 FID 是否优于 linear schedule？
+  hypothesis:
+    - cosine 会更均匀地分配不同 SNR 区域的训练难度
+    - cosine 的 EMA FID-5000 均值低于 linear
+  expected_results:
+    - 200 epoch 时 cosine 的平均 FID 优于 linear
+    - timestep-binned error 曲线显示两种 schedule 的优势区域不同
+  mismatch_reasons:
+    - 公平对比固定 dropout=0.1，但 cosine 可能需要不同的最优 dropout
+    - 三个 seed 仍不足以分辨较小差异
+    - 当前模型容量使 schedule 差异被欠拟合掩盖
+  next_steps:
+    - 计算三训练种子的 mean ± std
+    - 进行 SNR 分桶误差和 feature-space 分布分析
+
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult: [1, 2, 2, 2]
+  num_res_blocks: 2
+  attn_resolutions: [16]
+  dropout: 0.1
+  image_size: 32
+
+diffusion:
+  T: 1000
+  beta_schedule: cosine
+
+optimizer:
+  lr: 2.0e-4
+  weight_decay: 0.0
+  warmup_steps: 5000
+
+ema_decay: 0.9999
+mixed_precision: fp16
+
+training:
+  num_epochs: 200
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 50
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_cosine_baseline

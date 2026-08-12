@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+data/
+runs/smoke*/
+logs/
+# Checkpoint 默认不提交，仅下列核心 final.pt 通过 Git LFS 纳入版本库。
+runs/**/ckpt/*
+!runs/mnist_linear_s42/ckpt/final.pt
+!runs/cifar10_linear_s123/ckpt/final.pt
+!runs/cifar10_cosine_s123/ckpt/final.pt
+!runs/cifar10_cosine_s123_continue_e300/ckpt/final.pt
+runs/**/.ipynb_checkpoints/
+runs/**/samples/
+runs/**/samples_inference_*/
+runs/**/samples_formal_selected/sample_*.png
+# 可解释性实验的分块特征/VLB 缓存可由脚本重建，只保留汇总 JSON/CSV 和图片。
+runs/**/*.npz
+runs/**/run_nll_pca.lock
+weights-inception-2015-12-05-6726825d.pth

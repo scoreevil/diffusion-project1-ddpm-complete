@@ -1,0 +1,103 @@
+experiment_id,one_sentence_goal,experiment_date,experimenter,hardware,framework_version,repository,git_commit,git_branch,source_sha256,source_files,hypothesis,expected_results,mismatch_reasons,config_yaml,run_command,resume_checkpoint,training_duration_sec,peak_gpu_memory_mb,final_training_loss,fid_results,visualization_paths,baseline_comparison,conclusion_status,conclusion_summary,phenomena,failure_records,next_steps,future_reminder,checklist_config_saved,checklist_commit_recorded,checklist_loss_curve_saved,checklist_sample_grid_saved,checklist_wandb_linked,checklist_failure_recorded,checklist_baseline_completed
+cifar10_cosine_s123_continue_e300,检验后期降低学习率并继续训练，能否使 cosine EMA 的 FID-5000 低于 15。,2026-08-10T23:25:48.845596+08:00,学生本人（提交前补充姓名）,NVIDIA GeForce RTX 4080 SUPER,"PyTorch 2.13.0+cu130, CUDA 13.0, cuDNN 92000",https://github.com/scoreevil/diffusion-project1-ddpm.git,2074018be8007ea843130aa4029d9bcbf160478e,main,3d4f535e1f22812c142a2eec783f51e4bc351a5cf15ac51f16d513c2a8edafd0,"aggregate_fid.py
+checkpoint_io.py
+dataset.py
+diffusion.py
+evaluate.py
+evaluate_cifar_continuation_selected.sh
+experiment_logging.py
+model/__init__.py
+model/embedding.py
+model/unet.py
+requirements-experiment.txt
+run_cifar_six.sh
+sample.py
+sample_checkpoints.py
+schedule.py
+screen_cifar_checkpoints.sh
+select_fid_checkpoint.py
+test_continuation_facilities.py
+train.py
+train_cifar_continuation.sh","- 200 epoch 时恒定 2e-4 学习率限制了后期收敛
+- epoch 200 到 300 的 cosine LR decay 会改善生成质量
+- EMA 0.999 与 0.9999 的最优 checkpoint 可能不同","- 独立 FID-1000 screening 选择出的候选优于原 cosine EMA 15.8441
+- 选中的唯一候选在正式固定协议 FID-5000 上接近或低于 15","- FID-1000 的排序噪声可能与 FID-5000 不一致
+- 仅降低后期学习率仍不足以弥补模型容量或训练步数差距
+- 新增 EMA 0.999 只从 epoch 200 raw 模型初始化，不能代表全程 EMA 0.999","output_dir: runs/cifar10_cosine_s123_continue_e300
+seed: 123
+sample_seed: 12345
+deterministic: false
+experiment:
+  id: cifar10_cosine_s123_continue_e300
+  experimenter: 待填写
+  goal: 检验后期降低学习率并继续训练，能否使 cosine EMA 的 FID-5000 低于 15。
+  hypothesis:
+  - 200 epoch 时恒定 2e-4 学习率限制了后期收敛
+  - epoch 200 到 300 的 cosine LR decay 会改善生成质量
+  - EMA 0.999 与 0.9999 的最优 checkpoint 可能不同
+  expected_results:
+  - 独立 FID-1000 screening 选择出的候选优于原 cosine EMA 15.8441
+  - 选中的唯一候选在正式固定协议 FID-5000 上接近或低于 15
+  mismatch_reasons:
+  - FID-1000 的排序噪声可能与 FID-5000 不一致
+  - 仅降低后期学习率仍不足以弥补模型容量或训练步数差距
+  - 新增 EMA 0.999 只从 epoch 200 raw 模型初始化，不能代表全程 EMA 0.999
+  next_steps:
+  - 只用独立 screening seed 比较 epoch 225/250/275/300 与两种 EMA
+  - 按最小 FID-1000 的预定规则选择一个候选
+  - 只对该候选运行一次原协议 FID-5000
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult:
+  - 1
+  - 2
+  - 2
+  - 2
+  num_res_blocks: 2
+  attn_resolutions:
+  - 16
+  dropout: 0.1
+  image_size: 32
+diffusion:
+  T: 1000
+  beta_schedule: cosine
+optimizer:
+  lr: 5.0e-05
+  weight_decay: 0.0
+  warmup_steps: 0
+  continuation_cosine:
+    start_epoch: 200
+    end_epoch: 300
+    start_lr: 5.0e-05
+    end_lr: 5.0e-06
+ema_decay: 0.9999
+ema_decays:
+- 0.999
+- 0.9999
+mixed_precision: fp16
+training:
+  num_epochs: 300
+  log_every: 100
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 25
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+  inherit_elapsed_on_resume: false
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_cosine_s123_continue_e300
+",/root/autodl-tmp/diffusion-project1-ddpm/.venv/bin/python train.py --config configs/cifar10_cosine_continue_s123.yaml --output_dir runs/cifar10_cosine_s123_continue_e300 --resume runs/cifar10_cosine_s123/ckpt/epoch_200.pt,runs/cifar10_cosine_s123/ckpt/epoch_200.pt,7208.822635889053,7142.16796875,0.05341466888785362,正式：epoch225 EMA0.9999 FID-5000=14.8550；post-hoc：epoch250/275/300=14.3369/14.4423/14.8098。,"loss_curve.png
+samples_final.png
+samples_formal_selected/grid.png
+fid5000_epoch_curve_ema09999/fid5000_epoch_curve.md",同 seed 200-epoch cosine EMA 15.7985；预登记 continuation 正式 14.8550；post-hoc 最低 14.3369 不替代正式值。,部分成立,正式 FID 达到≤15，但额外训练与 LR decay 同时改变，不能单独归因于 LR。,FID-1000 选择 epoch225，post-hoc FID-5000 在 epoch250 最低；训练 loss 与 FID 不单调。,小样本 screening 与正式预算排序不一致；保留预登记 epoch225，后续 checkpoint 全部标记 post-hoc。,若预算允许，对 seed42/2026 复现相同 continuation recipe；补 precision/recall 与 SNR 分析。,正式结果来自预先规定协议，不从所有已见 checkpoint 中事后挑最低值。,True,True,True,True,False,True,True

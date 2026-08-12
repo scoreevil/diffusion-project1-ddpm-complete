@@ -1,0 +1,71 @@
+experiment_id,one_sentence_goal,experiment_date,experimenter,hardware,framework_version,repository,git_commit,git_branch,hypothesis,expected_results,mismatch_reasons,config_yaml,run_command,resume_checkpoint,training_duration_sec,peak_gpu_memory_mb,final_training_loss,fid_results,visualization_paths,baseline_comparison,conclusion_status,conclusion_summary,phenomena,failure_records,next_steps,future_reminder,checklist_config_saved,checklist_commit_recorded,checklist_loss_curve_saved,checklist_sample_grid_saved,checklist_wandb_linked,checklist_failure_recorded,checklist_baseline_completed
+exp_mnist_baseline,MNIST 上训练 50 epoch 后，EMA DDPM 是否能生成视觉可辨认的手写数字？,2026-08-06T13:27:07.389552+08:00,待填写,NVIDIA GeForce RTX 3060 Laptop GPU,"PyTorch 2.5.1, CUDA 12.4, cuDNN 90100",https://github.com/scoreevil/diffusion-project1-ddpm.git,2074018be8007ea843130aa4029d9bcbf160478e,main,"- simplified noise-prediction MSE 会稳定下降
+- 50 epoch 后固定 seed 样本应出现清晰且具有多样性的数字","- 最终 64 图网格中的多数数字可由人眼辨认
+- EMA 样本视觉稳定性优于 raw 权重","- 时间嵌入或采样实现仍有隐藏错误
+- 训练长度、模型容量或学习率不合适
+- fp32 训练速度不足导致实验中断","output_dir: runs/exp_mnist_baseline
+seed: 42
+sample_seed: 12345
+deterministic: false
+experiment:
+  experimenter: 待填写
+  goal: MNIST 上训练 50 epoch 后，EMA DDPM 是否能生成视觉可辨认的手写数字？
+  hypothesis:
+  - simplified noise-prediction MSE 会稳定下降
+  - 50 epoch 后固定 seed 样本应出现清晰且具有多样性的数字
+  expected_results:
+  - 最终 64 图网格中的多数数字可由人眼辨认
+  - EMA 样本视觉稳定性优于 raw 权重
+  mismatch_reasons:
+  - 时间嵌入或采样实现仍有隐藏错误
+  - 训练长度、模型容量或学习率不合适
+  - fp32 训练速度不足导致实验中断
+  next_steps:
+  - 完成 raw/EMA 固定 seed 对比
+  - 通过后进入 CIFAR-10 linear/cosine pilot
+dataset:
+  name: mnist
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+model:
+  in_channels: 1
+  out_channels: 1
+  base_channels: 64
+  channel_mult:
+  - 1
+  - 2
+  - 2
+  num_res_blocks: 2
+  attn_resolutions:
+  - 16
+  dropout: 0.1
+  image_size: 32
+diffusion:
+  T: 1000
+  beta_schedule: linear
+  beta_start: 0.0001
+  beta_end: 0.02
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.0
+  warmup_steps: 1000
+ema_decay: 0.9999
+mixed_precision: false
+training:
+  num_epochs: 50
+  log_every: 50
+  sample_every: 1000
+  ckpt_every: 5000
+  epoch_ckpt_every: 10
+  grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: mnist_baseline
+",'C:\Users\win10\anaconda3_new\envs\WAM\python.exe' train.py --config configs/mnist.yaml,,,,,待评估,"loss_curve.png
+samples_final.png",待填写,待填写：成立/不成立/部分成立,待填写,待填写,待填写，至少一条真实记录,"- 完成 raw/EMA 固定 seed 对比
+- 通过后进入 CIFAR-10 linear/cosine pilot",待填写,True,True,False,False,False,False,False

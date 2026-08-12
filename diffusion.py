@@ -19,7 +19,7 @@ DDPM 核心算法：q_sample、p_losses、p_sample、p_sample_loop
         μ_θ = (1/√α_t) · ( x_t - β_t/√(1-ᾱ_t) · ε_θ(x_t, t) )
 
     Sampling step:
-        x_{t-1} = μ_θ + σ_t · z,    z ~ N(0,I) if t>1 else 0
+        x_{t-1} = μ_θ + σ_t · z,    z ~ N(0,I) if t>0 else 0
 """
 
 from typing import Optional
@@ -28,6 +28,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from schedule import DDPMSchedule, extract
+
+
+# 生成、评测和实验元数据统一使用的采样器标识。
+SAMPLER_NAME = 'ddpm_clip_x0'
 
 
 # ============================================================================
@@ -85,7 +89,7 @@ def p_losses(
     Args:
         model: 噪声预测网络 ε_θ，接受 (x_t, t) 输出与 x_t 同形状的张量
         x0: shape (B, C, H, W) 的干净样本
-        t: shape (B,) 的时间步
+        t: shape (B,) 的时间步（正式采样循环中所有元素相同）
         schedule: DDPMSchedule 实例
 
     Returns:
@@ -136,7 +140,10 @@ def p_sample(
     schedule: DDPMSchedule,
 ) -> torch.Tensor:
     """
-    DDPM 单步反向采样：x_t → x_{t-1}
+    DDPM 单步反向采样：x_t → x_{t-1}。
+
+    这是未裁剪 x_0 的原始作业实现，保留用于失败基线和公式对照；正式的
+    p_sample_loop 不再调用它，而统一调用 p_sample_correct。
 
     数学：
         ε̂ = ε_θ(x_t, t)
@@ -178,6 +185,55 @@ def p_sample(
     # >>> 结束 <<<
     return x_t_minus_one
 
+@torch.no_grad()
+def p_sample_correct(
+    model: nn.Module,
+    xt: torch.Tensor,
+    t: torch.Tensor,
+    schedule: DDPMSchedule,
+) -> torch.Tensor:
+    """
+    带 x_0 约束的 DDPM 单步反向采样：x_t → x_{t-1}。
+
+    数学：
+        ε̂ = ε_θ(x_t, t)
+        x̂_0 = (x_t - √(1-ᾱ_t) · ε̂) / √ᾱ_t
+        x̂_0^clip = clip(x̂_0, -1, 1)
+
+        c_{1,t} = β_t √ᾱ_{t-1} / (1-ᾱ_t)
+        c_{2,t} = √α_t (1-ᾱ_{t-1}) / (1-ᾱ_t)
+        μ̂ = c_{1,t} · x̂_0^clip + c_{2,t} · x_t
+
+        x_{t-1} = μ̂ + √β̃_t · z,
+        z ~ N(0,I) if t > 0 else 0
+
+    其中 β̃_t 是 posterior_variance。理想预测下 x̂_0 已位于训练数据的
+    [-1,1] 支持范围，clip 不改变结果；有限模型下它用于抑制低 SNR 时间步的
+    x_0 预测误差放大。linear 与 cosine schedule 均使用此实现，以保持评测协议一致。
+
+    Args:
+        model: ε_θ
+        xt: shape (B, C, H, W)
+        t: shape (B,) 的时间步
+        schedule: DDPMSchedule
+
+    Returns:
+        x_{t-1}: shape (B, C, H, W)
+    """
+    epsilon_pred = model(xt, t)
+    x0_pred = predict_x0_from_noise(xt, t, epsilon_pred, schedule)
+    x0_pred = torch.clamp(x0_pred, -1, 1)
+    miu = (
+        extract(schedule.posterior_mean_coef1, t, xt.shape) * x0_pred
+        + extract(schedule.posterior_mean_coef2, t, xt.shape) * xt
+    )
+    tilde_beta = extract(schedule.posterior_variance, t, xt.shape)
+    if t[0] > 0:
+        noise = torch.randn_like(xt)
+    else:
+        noise = torch.zeros_like(xt)
+    return miu + torch.sqrt(tilde_beta) * noise
+
 
 # ============================================================================
 # TODO 6: 实现完整采样循环
@@ -207,7 +263,7 @@ def p_sample_loop(
     提示：
         - 从 x_T ~ N(0,I) 开始
         - 循环 t = T-1, T-2, ..., 0（共 T 步）
-        - 每步把 x_t 喂给 p_sample 得到 x_{t-1}
+        - 每步把 x_t 喂给 p_sample_correct 得到 x_{t-1}
         - 注意 t 是一个 (B,) 的 tensor，每个 batch 元素都填同样的 t
     """
     B = shape[0]
@@ -219,7 +275,10 @@ def p_sample_loop(
         all_intermediates = [x_T]
     x_t = x_T
     for t in reversed(range(T)):
-        x_t_minus_one = p_sample(model, x_t, torch.tensor([t] * B, device=device), schedule) # 生成 x_{t-1}
+        current_t = torch.full((B,), t, device=device, dtype=torch.long)
+        x_t_minus_one = p_sample_correct(
+            model, x_t, current_t, schedule
+        ) # linear/cosine 统一使用带 x_0 clip 的采样器
         x_t = x_t_minus_one
         if return_intermediates: # 添加中间 x_t
             all_intermediates.append(x_t)
@@ -269,7 +328,7 @@ if __name__ == '__main__':
     except NotImplementedError:
         print("⚠️  p_losses not implemented (TODO 4)")
 
-    # 测试 p_sample 与 p_sample_loop
+    # 测试 p_sample_correct 与 p_sample_loop
     try:
         class DummyModel(nn.Module):
             def forward(self, x, t):
@@ -281,9 +340,45 @@ if __name__ == '__main__':
 
         x_T = torch.randn(2, 3, 8, 8, device=device)
         t = torch.full((2,), 5, device=device, dtype=torch.long)
-        x_prev = p_sample(dummy_model, x_T, t, small_schedule)
+        x_prev = p_sample_correct(dummy_model, x_T, t, small_schedule)
         assert x_prev.shape == x_T.shape
-        print("✅ p_sample passed")
+        assert torch.isfinite(x_prev).all()
+        print("✅ p_sample_correct passed")
+
+        # 精确核对 clip-x0 后验均值、方差和噪声项，而不只检查 shape。
+        class FixedNoiseModel(nn.Module):
+            def __init__(self, prediction):
+                super().__init__()
+                self.register_buffer('prediction', prediction)
+
+            def forward(self, x, t):
+                return self.prediction
+
+        pred_noise = torch.randn_like(x_T)
+        fixed_model = FixedNoiseModel(pred_noise).to(device)
+        test_t = torch.full((2,), 5, device=device, dtype=torch.long)
+        torch.manual_seed(2026)
+        actual = p_sample_correct(
+            fixed_model, x_T, test_t, small_schedule
+        )
+        torch.manual_seed(2026)
+        expected_noise = torch.randn_like(x_T)
+        expected_x0 = predict_x0_from_noise(
+            x_T, test_t, pred_noise, small_schedule
+        ).clamp(-1, 1)
+        expected_mean = (
+            extract(
+                small_schedule.posterior_mean_coef1, test_t, x_T.shape
+            ) * expected_x0
+            + extract(
+                small_schedule.posterior_mean_coef2, test_t, x_T.shape
+            ) * x_T
+        )
+        expected = expected_mean + torch.sqrt(extract(
+            small_schedule.posterior_variance, test_t, x_T.shape
+        )) * expected_noise
+        assert torch.allclose(actual, expected, atol=1e-6, rtol=1e-5)
+        print("✅ p_sample_correct posterior formula passed")
 
         samples = p_sample_loop(dummy_model, (2, 3, 8, 8), small_schedule, device)
         assert samples.shape == (2, 3, 8, 8)

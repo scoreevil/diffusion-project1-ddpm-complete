@@ -1,0 +1,8 @@
+FID: 14.4423
+num_samples: 5000
+weights: EMA_0.9999
+ema_decay: 0.9999
+ckpt: runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_275.pt
+seed: 314159
+real_seed: 271828
+sampler: ddpm_clip_x0

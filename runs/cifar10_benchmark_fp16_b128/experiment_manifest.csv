@@ -1,0 +1,72 @@
+experiment_id,one_sentence_goal,experiment_date,experimenter,hardware,framework_version,repository,git_commit,git_branch,source_sha256,source_files,hypothesis,expected_results,mismatch_reasons,config_yaml,run_command,resume_checkpoint,training_duration_sec,peak_gpu_memory_mb,final_training_loss,fid_results,visualization_paths,baseline_comparison,conclusion_status,conclusion_summary,phenomena,failure_records,next_steps,future_reminder,checklist_config_saved,checklist_commit_recorded,checklist_loss_curve_saved,checklist_sample_grid_saved,checklist_wandb_linked,checklist_failure_recorded,checklist_baseline_completed
+cifar10_benchmark_fp16_b128,在 RTX 4080 SUPER 上验证正式 CIFAR-10 配置能否以 batch size 128、fp16 稳定运行。,2026-08-06T15:43:19.070674+08:00,学生本人（提交前补充姓名）,NVIDIA GeForce RTX 4080 SUPER,"PyTorch 2.13.0+cu130, CUDA 13.0, cuDNN 92000",https://github.com/scoreevil/diffusion-project1-ddpm.git,2074018be8007ea843130aa4029d9bcbf160478e,main,,,"- 100 个训练 step 内无 OOM、NaN 或 Inf
+- 峰值显存低于设备容量，并能记录稳定吞吐量","- 完成 100 steps
+- 生成 metrics.csv、epoch_metrics.csv、environment.json 和 checkpoint","- batch size 128 超出显存
+- fp16 数值不稳定
+- DataLoader 或数据下载成为瓶颈","output_dir: runs/cifar10_benchmark_fp16_b128
+seed: 42
+sample_seed: 12345
+deterministic: false
+experiment:
+  experimenter: 待填写
+  goal: 在 RTX 4080 SUPER 上验证正式 CIFAR-10 配置能否以 batch size 128、fp16 稳定运行。
+  hypothesis:
+  - 100 个训练 step 内无 OOM、NaN 或 Inf
+  - 峰值显存低于设备容量，并能记录稳定吞吐量
+  expected_results:
+  - 完成 100 steps
+  - 生成 metrics.csv、epoch_metrics.csv、environment.json 和 checkpoint
+  mismatch_reasons:
+  - batch size 128 超出显存
+  - fp16 数值不稳定
+  - DataLoader 或数据下载成为瓶颈
+  next_steps:
+  - 根据显存余量确定 linear/cosine pilot 的统一 batch size
+dataset:
+  name: cifar10
+  batch_size: 128
+  image_size: 32
+  num_workers: 4
+  root: ./data
+model:
+  in_channels: 3
+  out_channels: 3
+  base_channels: 128
+  channel_mult:
+  - 1
+  - 2
+  - 2
+  - 2
+  num_res_blocks: 2
+  attn_resolutions:
+  - 16
+  dropout: 0.1
+  image_size: 32
+diffusion:
+  T: 1000
+  beta_schedule: linear
+  beta_start: 0.0001
+  beta_end: 0.02
+optimizer:
+  lr: 0.0002
+  weight_decay: 0.0
+  warmup_steps: 5000
+ema_decay: 0.9999
+mixed_precision: fp16
+training:
+  num_epochs: 1
+  max_steps: 100
+  log_every: 10
+  sample_every: 0
+  ckpt_every: 0
+  epoch_ckpt_every: 0
+  grad_clip: 1.0
+  final_num_samples: 0
+  final_sample_batch_size: 16
+wandb:
+  enabled: false
+  project: ddpm-course
+  run_name: cifar10_benchmark_fp16_b128
+",/root/autodl-tmp/diffusion-project1-ddpm/.venv/bin/python train.py --config configs/cifar10_benchmark.yaml --output_dir runs/cifar10_benchmark_fp16_b128,,35.96301603317261,6662.94482421875,0.8903160691261292,N/A：100-step 资源门不用于质量结论。,"loss_curve.png
+samples_final.png
+samples/",fp16 batch 128 完成 100 steps，峰值 6662.9 MiB，无 OOM/NaN/Inf。,成立,资源门通过，六组 CIFAR 正式训练可统一使用 fp16、batch 128。,采样禁用，因此 samples_final 缺失属于预期；显存余量不等于计算未饱和。,曾用显存占用单独判断可否继续增 batch；结合 GPU utilization/功耗后确认 1000-step 采样已计算饱和。,六组 CIFAR 主训练统一 fp16、batch 128。,资源门回答稳定性，不用短跑 loss 推断最终 FID。,True,True,True,False,False,True,True

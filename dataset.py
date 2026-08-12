@@ -6,15 +6,17 @@ Dataset 加载器（完整参考实现，无需修改）
 ⚠️ 关键：DDPM 期望输入 x ∈ [-1, 1]，需要把图像从 [0, 1] 映射到 [-1, 1]。
 """
 
-import os
-from typing import Tuple, Callable
+from typing import Callable, Optional
 import torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets, transforms
-import torchvision.transforms.functional as TF
 
 
-def get_transform(image_size: int, dataset_name: str = 'cifar10') -> Callable:
+def get_transform(
+    image_size: int,
+    dataset_name: str = 'cifar10',
+    augment: bool = True,
+) -> Callable:
     """
     返回标准的训练 transform。
 
@@ -28,12 +30,12 @@ def get_transform(image_size: int, dataset_name: str = 'cifar10') -> Callable:
 
     # MNIST 是 28x28，可能需要 padding 到 32x32 以便下采样
     if dataset_name.lower() == 'mnist' and image_size != 28:
-        transform_list.append(transforms.Resize(image_size))
+        transform_list.append(transforms.Resize(image_size, antialias=True))
     elif dataset_name.lower() == 'cifar10' and image_size != 32:
-        transform_list.append(transforms.Resize(image_size))
+        transform_list.append(transforms.Resize(image_size, antialias=True))
 
-    # 数据增强（仅训练）
-    if dataset_name.lower() in ['cifar10']:
+    # 数据增强（仅训练；评估/FID 必须关闭以保证真实统计量固定）
+    if augment and dataset_name.lower() in ['cifar10']:
         transform_list.append(transforms.RandomHorizontalFlip(p=0.5))
 
     # 归一化到 [-1, 1]
@@ -67,6 +69,7 @@ def get_dataset(
     root: str = './data',
     image_size: int = None,
     train: bool = True,
+    augment: Optional[bool] = None,
 ) -> Dataset:
     """
     构造数据集。
@@ -76,6 +79,8 @@ def get_dataset(
         root: 数据存储根目录
         image_size: 图像分辨率（默认按数据集决定）
         train: 是否使用训练集
+        augment: 是否使用随机数据增强。None 表示跟随 train；FID 即使使用
+                 训练集也应显式传 False。
 
     Returns:
         Dataset 实例（每个元素是 (C, H, W) 的 tensor，值在 [-1, 1]）
@@ -84,7 +89,9 @@ def get_dataset(
     if image_size is None:
         image_size = 32 if name == 'cifar10' else 28
 
-    transform = get_transform(image_size, name)
+    if augment is None:
+        augment = train
+    transform = get_transform(image_size, name, augment=augment)
 
     if name == 'mnist':
         base = datasets.MNIST(
@@ -109,11 +116,17 @@ def get_dataloader(
     pin_memory: bool = True,
     shuffle: bool = True,
     drop_last: bool = True,
+    generator: Optional[torch.Generator] = None,
+    persistent_workers: Optional[bool] = None,
 ) -> DataLoader:
     """
     构造 DataLoader（标准训练用配置）。
     """
-    dataset = get_dataset(name, root=root, image_size=image_size, train=True)
+    dataset = get_dataset(
+        name, root=root, image_size=image_size, train=True, augment=True
+    )
+    if persistent_workers is None:
+        persistent_workers = num_workers > 0
     return DataLoader(
         dataset,
         batch_size=batch_size,
@@ -121,7 +134,8 @@ def get_dataloader(
         num_workers=num_workers,
         pin_memory=pin_memory,
         drop_last=drop_last,
-        persistent_workers=num_workers > 0,
+        persistent_workers=persistent_workers and num_workers > 0,
+        generator=generator,
     )
 
 

@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-08-08T23:52:13.374085+08:00",
+  "python_platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+  "torch": "2.13.0+cu130",
+  "cuda_runtime": "13.0",
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "torchmetrics": "1.9.0",
+  "torch_fidelity": "0.4.0",
+  "evaluation_source_manifest_sha256": "a25c28b921841aef221dbdcf89310e1dce27c5bb3100be2b43e8a49a4ee3ea6a",
+  "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+  "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad"
+}

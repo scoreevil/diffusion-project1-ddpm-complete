@@ -1,0 +1,16 @@
+{
+  "checkpoint": "/root/autodl-tmp/diffusion-project1-ddpm/runs/cifar10_cosine_s123_continue_e300/ckpt/epoch_225.pt",
+  "checkpoint_sha256": "17143c0865a3b0695e6c4efd106c2732c0f86e4f5b58e4994648dac77ee4bdf5",
+  "checkpoint_epoch": 225,
+  "checkpoint_global_step": 87750,
+  "weights": "EMA_0.9999",
+  "ema_decay": 0.9999,
+  "schedule": "cosine",
+  "sampler": "ddpm_clip_x0",
+  "tag": "e225",
+  "num_samples": 5000,
+  "batch_size": 256,
+  "sample_seed": 314159,
+  "batch_seed_rule": "sample_seed + zero_based_batch_index",
+  "feature_extractor": "torchmetrics NoTrainInceptionV3 feature=2048"
+}

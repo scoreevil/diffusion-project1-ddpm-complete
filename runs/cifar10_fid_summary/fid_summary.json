@@ -1,0 +1,262 @@
+{
+  "protocol": {
+    "num_samples": 5000,
+    "sample_seed": 314159,
+    "real_seed": 271828,
+    "batch_size": 128,
+    "feature": 2048,
+    "std_ddof": 1
+  },
+  "environment": {
+    "created_at": "2026-08-08T23:52:13.374085+08:00",
+    "python_platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+    "torch": "2.13.0+cu130",
+    "cuda_runtime": "13.0",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "torchmetrics": "1.9.0",
+    "torch_fidelity": "0.4.0",
+    "evaluation_source_manifest_sha256": "a25c28b921841aef221dbdcf89310e1dce27c5bb3100be2b43e8a49a4ee3ea6a",
+    "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+    "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad"
+  },
+  "individual": [
+    {
+      "run_name": "cifar10_linear_s42",
+      "schedule": "linear",
+      "training_seed": 42,
+      "weights": "raw",
+      "fid_5000": 29.80218505859375,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2782.4060938358307,
+      "result_json": "runs/cifar10_linear_s42/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s42",
+      "schedule": "linear",
+      "training_seed": 42,
+      "weights": "ema",
+      "fid_5000": 18.125917434692383,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2778.3484292030334,
+      "result_json": "runs/cifar10_linear_s42/ckpt/fid_5000_EMA_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s42",
+      "schedule": "cosine",
+      "training_seed": 42,
+      "weights": "raw",
+      "fid_5000": 340.2022399902344,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2776.6229968070984,
+      "result_json": "runs/cifar10_cosine_s42/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s42",
+      "schedule": "cosine",
+      "training_seed": 42,
+      "weights": "ema",
+      "fid_5000": 173.20046997070312,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2782.350439310074,
+      "result_json": "runs/cifar10_cosine_s42/ckpt/fid_5000_EMA_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s123",
+      "schedule": "linear",
+      "training_seed": 123,
+      "weights": "raw",
+      "fid_5000": 26.36042594909668,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2773.0947031974792,
+      "result_json": "runs/cifar10_linear_s123/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s123",
+      "schedule": "linear",
+      "training_seed": 123,
+      "weights": "ema",
+      "fid_5000": 18.363588333129883,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2774.868993282318,
+      "result_json": "runs/cifar10_linear_s123/ckpt/fid_5000_EMA_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s123",
+      "schedule": "cosine",
+      "training_seed": 123,
+      "weights": "raw",
+      "fid_5000": 525.3251342773438,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2776.3877556324005,
+      "result_json": "runs/cifar10_cosine_s123/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s123",
+      "schedule": "cosine",
+      "training_seed": 123,
+      "weights": "ema",
+      "fid_5000": 159.14346313476562,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2773.4432361125946,
+      "result_json": "runs/cifar10_cosine_s123/ckpt/fid_5000_EMA_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s2026",
+      "schedule": "linear",
+      "training_seed": 2026,
+      "weights": "raw",
+      "fid_5000": 25.5432071685791,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2779.351881504059,
+      "result_json": "runs/cifar10_linear_s2026/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_linear_s2026",
+      "schedule": "linear",
+      "training_seed": 2026,
+      "weights": "ema",
+      "fid_5000": 18.056652069091797,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2775.1702601909637,
+      "result_json": "runs/cifar10_linear_s2026/ckpt/fid_5000_EMA_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s2026",
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "weights": "raw",
+      "fid_5000": 607.6060791015625,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2777.1986858844757,
+      "result_json": "runs/cifar10_cosine_s2026/ckpt/fid_5000_raw_seed314159.json"
+    },
+    {
+      "run_name": "cifar10_cosine_s2026",
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "weights": "ema",
+      "fid_5000": 319.8750305175781,
+      "sample_seed": 314159,
+      "real_seed": 271828,
+      "real_indices_sha256": "c919f96d2474440910df617de0e3392af1fe106cc88016c360bed7a188e105ad",
+      "training_source_sha256": "ecabfcd0d733fd5fccefe0d37a2a25865c2384d8490cccee53d26f741ba639c8",
+      "elapsed_sec": 2779.428435564041,
+      "result_json": "runs/cifar10_cosine_s2026/ckpt/fid_5000_EMA_seed314159.json"
+    }
+  ],
+  "summary": [
+    {
+      "schedule": "linear",
+      "weights": "raw",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 27.235272725423176,
+      "std_fid_5000_ddof1": 2.260252381581547,
+      "min_fid_5000": 25.5432071685791,
+      "max_fid_5000": 29.80218505859375
+    },
+    {
+      "schedule": "linear",
+      "weights": "ema",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 18.182052612304688,
+      "std_fid_5000_ddof1": 0.1609839624608245,
+      "min_fid_5000": 18.056652069091797,
+      "max_fid_5000": 18.363588333129883
+    },
+    {
+      "schedule": "cosine",
+      "weights": "raw",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 491.0444844563802,
+      "std_fid_5000_ddof1": 136.95829842320586,
+      "min_fid_5000": 340.2022399902344,
+      "max_fid_5000": 607.6060791015625
+    },
+    {
+      "schedule": "cosine",
+      "weights": "ema",
+      "n_training_seeds": 3,
+      "mean_fid_5000": 217.40632120768228,
+      "std_fid_5000_ddof1": 89.01840905690996,
+      "min_fid_5000": 159.14346313476562,
+      "max_fid_5000": 319.8750305175781
+    }
+  ],
+  "paired_raw_ema": [
+    {
+      "schedule": "linear",
+      "training_seed": 42,
+      "raw_fid_5000": 29.80218505859375,
+      "ema_fid_5000": 18.125917434692383,
+      "raw_minus_ema": 11.676267623901367
+    },
+    {
+      "schedule": "linear",
+      "training_seed": 123,
+      "raw_fid_5000": 26.36042594909668,
+      "ema_fid_5000": 18.363588333129883,
+      "raw_minus_ema": 7.996837615966797
+    },
+    {
+      "schedule": "linear",
+      "training_seed": 2026,
+      "raw_fid_5000": 25.5432071685791,
+      "ema_fid_5000": 18.056652069091797,
+      "raw_minus_ema": 7.486555099487305
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 42,
+      "raw_fid_5000": 340.2022399902344,
+      "ema_fid_5000": 173.20046997070312,
+      "raw_minus_ema": 167.00177001953125
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 123,
+      "raw_fid_5000": 525.3251342773438,
+      "ema_fid_5000": 159.14346313476562,
+      "raw_minus_ema": 366.1816711425781
+    },
+    {
+      "schedule": "cosine",
+      "training_seed": 2026,
+      "raw_fid_5000": 607.6060791015625,
+      "ema_fid_5000": 319.8750305175781,
+      "raw_minus_ema": 287.7310485839844
+    }
+  ]
+}

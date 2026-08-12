@@ -4,6 +4,25 @@
 
 output_dir: runs/exp_mnist_baseline
 seed: 42
+sample_seed: 12345          # 固定周期/最终采样噪声，便于跨 epoch 对比
+deterministic: false        # 正式复现实验可通过 --deterministic 开启
+
+experiment:
+  experimenter: 待填写
+  goal: MNIST 上训练 50 epoch 后，EMA DDPM 是否能生成视觉可辨认的手写数字？
+  hypothesis:
+    - simplified noise-prediction MSE 会稳定下降
+    - 50 epoch 后固定 seed 样本应出现清晰且具有多样性的数字
+  expected_results:
+    - 最终 64 图网格中的多数数字可由人眼辨认
+    - EMA 样本视觉稳定性优于 raw 权重
+  mismatch_reasons:
+    - 时间嵌入或采样实现仍有隐藏错误
+    - 训练长度、模型容量或学习率不合适
+    - fp32 训练速度不足导致实验中断
+  next_steps:
+    - 完成 raw/EMA 固定 seed 对比
+    - 通过后进入 CIFAR-10 linear/cosine pilot
 
 # ─────────── 数据 ───────────
 dataset:
@@ -50,7 +69,10 @@ training:
   log_every: 50             # 每 N 步打印一次 loss
   sample_every: 1000        # 每 N 步采样并保存可视化
   ckpt_every: 5000          # 每 N 步保存 checkpoint
+  epoch_ckpt_every: 10      # 额外保存 epoch 10/20/...；last.pt 每 epoch 更新
   grad_clip: 1.0
+  final_num_samples: 64
+  final_sample_batch_size: 16
 
 # ─────────── WandB（可选） ───────────
 wandb:
